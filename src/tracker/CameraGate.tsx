@@ -136,11 +136,8 @@ export function CameraGate({ onDone }: { onDone: () => void }) {
             <span className="eyebrow">Curio-City</span>
             <h2>Hi! I'm Curio</h2>
             <p>
-              I am so glad you're here - welcome to Curio-City! I'll be right beside you the whole
-              way. This whole world can be played with your <strong>index finger</strong> - point to
-              move around, then open your whole hand, like a high five, to select things. It works
-              everywhere here, not just in lessons. Turn on your camera, or use your mouse instead -
-              both work brilliantly, and you'll only see this once.
+              <strong>Point</strong> to move. <strong>Open your hand</strong> like a high five to choose.
+              You can also play with a mouse or touchscreen.
             </p>
             <div className="camera-gate__actions">
               <button className="btn btn--lg" onClick={startCamera}>
@@ -151,7 +148,7 @@ export function CameraGate({ onDone }: { onDone: () => void }) {
               </button>
             </div>
             <p className="camera-gate__note">
-              Video never leaves your computer - hand tracking runs right here in the browser.
+              Your video stays on this device.
             </p>
             <CameraDiagnostics />
           </>
@@ -160,7 +157,7 @@ export function CameraGate({ onDone }: { onDone: () => void }) {
         {phase === 'starting' && (
           <>
             <span className="eyebrow">One moment</span>
-            <h2>Warming up the camera</h2>
+            <h2 role="status" className="warming">Warming up the camera</h2>
             <p>Getting hand tracking ready...</p>
             <div className="camera-gate__actions">
               <button className="btn btn--ghost btn--sm" onClick={usePointer}>
@@ -194,7 +191,7 @@ export function CameraGate({ onDone }: { onDone: () => void }) {
             <span className="eyebrow">No problem</span>
             <h2>Camera interaction isn't available</h2>
             <p>Use your mouse or trackpad instead - the whole lesson works exactly the same.</p>
-            {error && <div className="camera-gate__error">{error}</div>}
+            {error && <div role="alert" className="camera-gate__error">{error}</div>}
             <div className="camera-gate__actions">
               <button className="btn btn--lg" onClick={usePointer}>
                 Continue with pointer

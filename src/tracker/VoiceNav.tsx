@@ -1,3 +1,4 @@
+import {Mic} from "lucide-react"
 import { useRef, useState } from 'react';
 import { CITIES, CITY_ORDER, type CityId } from '../data/cities';
 import { useProgress } from '../state/progress';
@@ -157,7 +158,7 @@ export function VoiceNav({ view, onGoWorld, onGoCity, onOpenLevel, onOpenPanel }
           aria-label={listening ? 'Stop voice command' : 'Give a voice command'}
           title="Say where you want to go"
         >
-          {starting || resolving ? '…' : listening ? '🔴' : '🎤'}
+          {starting || resolving ? '…' : listening ? '🔴' : <Mic size={23}/>}
         </button>
       </DwellTarget>
     </div>
