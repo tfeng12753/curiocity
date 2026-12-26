@@ -45,10 +45,7 @@ export function LevelEntrance({ cityId, levelId, onBack, onStart }: LevelEntranc
         ← {city.name}
       </button>
 
-      <div className="entrance__crumbs">
-        {city.name} <span aria-hidden="true">/</span> {level.name} <span aria-hidden="true">/</span> Level 0
-        {level.index}
-      </div>
+
 
       <motion.div
         className="entrance__card"
@@ -58,6 +55,7 @@ export function LevelEntrance({ cityId, levelId, onBack, onStart }: LevelEntranc
       >
         <div className="entrance__art">
           <Landmark kind={level.landmark} />
+          {!!level.coinReward && !complete && <span className="pill"><Icon name="coin" size={20}/> Earn {level.coinReward} coins</span>}
         </div>
 
         <div>
