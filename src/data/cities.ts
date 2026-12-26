@@ -315,6 +315,6 @@ export const CITIES: Record<CityId, CityDefinition> = {
 export const CITY_ORDER: CityId[] = ['math', 'physics', 'chemistry'];
 
 export const TOTAL_LEVELS = CITY_ORDER.reduce(
-  (total, id) => total + CITIES[id].levels.length,
+  (total, id) => total + CITIES[id].levels.filter(level => level.status === 'playable').length,
   0,
 );
