@@ -1,111 +1,179 @@
-import { useState } from 'react';
-import { motion } from 'motion/react';
+import { useState, useEffect } from 'react';
+import {
+  ArrowRight,
+  Backpack,
+  BookOpen,
+  CircleHelp,
+  Hand,
+  MousePointer2,
+  Presentation,
+  Star,
+  Volume2,
+  VolumeX,
+} from 'lucide-react';
 import { Logo } from '../layout/Logo';
+import { Curio } from '../curio/Curio';
+import { Button } from '../button';
+import { Dialog, DialogTrigger, DialogTitle, DialogContent, DialogDescription, DialogClose } from '../dialog';
 import { sfx } from '../../audio/sound';
 import { useAuth } from '../../state/auth';
 import type { Role } from '../../state/role';
 import './mode.css';
 
 type GateRole = Exclude<Role, 'choose'>;
+function Guide() {
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="ghost" className="help">
+          <CircleHelp size={21} strokeWidth={2.6} /> How to play
+        </Button>
+      </DialogTrigger>
+      <DialogContent>
+        <Curio size={94} mood="wave" />
+        <DialogTitle>How to play</DialogTitle>
+        <DialogDescription>Pick a city, then choose a glowing stop.</DialogDescription>
+        <div className="guide-row">
+          <Hand />
+          Point with one finger to move. Open your hand like a high five to choose.
+        </div>
+        <div className="guide-row">
+          <MousePointer2 />
+          No camera? Tap or click to choose. Drag across a shape to slice it.
+        </div>
+        <div className="guide-row">
+          <Star />
+          Finish a level to earn coins, collect badges and unlock new adventures.
+        </div>
+        <DialogClose asChild>
+          <Button>Got it!</Button>
+        </DialogClose>
+      </DialogContent>
+    </Dialog>
+  );
+}
 
 export function ModeGate({ onLocalChoose }: { onLocalChoose: (role: GateRole) => void }) {
   const { serverUp, googleReady, authError, startGoogleRedirect } = useAuth();
   const [role, setRole] = useState<GateRole | null>(null);
   const [classCode, setClassCode] = useState('');
-
-  const pick = (next: GateRole) => {
+  const [muted, setMuted] = useState(sfx.isMuted());
+  useEffect(() => sfx.subscribe(setMuted), []);
+  const pick = (r: GateRole) => {
     sfx.play('tap');
-    setRole(next);
+    setRole(r);
   };
-
-  const goGoogle = () => {
-    if (!role) return;
-    sfx.play('tap');
-    startGoogleRedirect({
-      role,
-      classCode: role === 'student' ? classCode : undefined,
-    });
-  };
-
   return (
-    <motion.div
-      className="mode-gate"
-      initial={{ opacity: 0, scale: 1.04 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-    >
-      <div className="mode-gate__brand">
-        <Logo orientation="stacked" size={56} />
-        <p>{role ? `Continue with Google as a ${role}` : 'Who is using Curio-City?'}</p>
-        {serverUp === false && (
-          <p className="mode-gate__warn">
-            Account server is off. Run <code>npm run dev:server</code> to sign in, or play on this
-            device only.
-          </p>
-        )}
-        {authError && <p className="mode-gate__error">{authError}</p>}
-        {serverUp && !googleReady && (
-          <p className="mode-gate__warn">
-            Google is not configured yet. Copy <code>.env.example</code> to <code>.env</code> and
-            paste a Web client ID.
-          </p>
-        )}
-      </div>
-
-      {!role ? (
-        <div className="mode-gate__cards">
-          <button type="button" className="mode-gate__card" onClick={() => pick('student')}>
-            <span className="mode-gate__icon" aria-hidden="true">
-              ✋
-            </span>
-            <strong>I&apos;m a student</strong>
-            <span>Sign in with Google and your class code, then play with the camera.</span>
-          </button>
-          <button type="button" className="mode-gate__card mode-gate__card--teacher" onClick={() => pick('teacher')}>
-            <span className="mode-gate__icon" aria-hidden="true">
-              📋
-            </span>
-            <strong>I&apos;m a teacher</strong>
-            <span>Sign in with Google, share a class code, and review student progress.</span>
-          </button>
-        </div>
-      ) : (
-        <div className="mode-gate__form mode-gate__auth">
-          {role === 'student' && (
-            <>
-              <label htmlFor="account-code">Class code</label>
-              <input
-                id="account-code"
-                value={classCode}
-                onChange={(event) => setClassCode(event.target.value.toUpperCase())}
-                placeholder="From your teacher (first time)"
-                autoComplete="off"
-              />
-            </>
-          )}
-
-          {authError && <p className="mode-gate__error">{authError}</p>}
-
-          <button type="button" className="btn" onClick={goGoogle} disabled={!googleReady}>
-            Continue with Google
-          </button>
-
-          <button type="button" className="mode-gate__back" onClick={() => setRole(null)}>
-            ← Back
-          </button>
-          <button
-            type="button"
-            className="mode-gate__back"
+    <main className="park">
+      <header className="park-nav">
+        <Logo size={48} />
+        <div>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={muted ? 'Unmute sounds' : 'Mute sounds'}
             onClick={() => {
-              sfx.play('tap');
-              onLocalChoose(role);
+              sfx.setMuted(!muted);
+              if (muted) sfx.play('tap');
             }}
           >
-            Play on this device only
-          </button>
+            {muted ? <VolumeX /> : <Volume2 />}
+          </Button>
+          <Guide />
         </div>
-      )}
-    </motion.div>
+      </header>
+      <section className="welcome">
+        <h1 aria-label="Curio-City" className="park-title">
+          <Star className="gleam left" aria-hidden="true" />
+          <span aria-hidden="true">
+            {[...'Curio-City'].map((c, i) => (
+              <i key={i} data-letter={c} style={{ rotate: [-7, 2, -4, 5, -2, -6, 4, -5, 3, 7][i] + 'deg' }}>
+                {c}
+              </i>
+            ))}
+          </span>
+          <Star className="gleam right" aria-hidden="true" />
+        </h1>
+        <p>Explore, play, and learn with your hands!</p>
+        <div className="role-options">
+          <Button size="lg" onClick={() => pick('student')}>
+            <Backpack />
+            I'm a student <ArrowRight />
+          </Button>
+          <Button size="lg" variant="ghost" onClick={() => pick('teacher')}>
+            <Presentation />
+            I'm a teacher <ArrowRight />
+          </Button>
+        </div>
+        {authError && !role && (
+          <p role="alert" className="mode-gate__error">
+            {authError}
+          </p>
+        )}
+      </section>
+      <Dialog
+        open={!!role}
+        onOpenChange={(open) => {
+          if (!open) setRole(null);
+        }}
+      >
+        {role && (
+          <DialogContent>
+            {role === 'student' ? (
+              <Curio size={104} mood="wave" />
+            ) : (
+              <BookOpen size={64} color="var(--violet-500)" />
+            )}
+            <DialogTitle>{role === 'student' ? 'Ready to explore?' : 'Welcome, teacher!'}</DialogTitle>
+            <DialogDescription>
+              {googleReady
+                ? role === 'student'
+                  ? 'Joining a class for the first time? Enter your teacher’s code.'
+                  : 'Sign in to manage your class and see student progress.'
+                : 'You can use this device while Google sign-in is unavailable.'}
+            </DialogDescription>
+            {authError && (
+              <p role="alert" className="mode-gate__error">
+                {authError}
+              </p>
+            )}
+            {googleReady && (
+              <form
+                className="mode-gate__form"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  sfx.play('tap');
+                  startGoogleRedirect({ role, classCode: role === 'student' ? classCode : undefined });
+                }}
+              >
+                {role === 'student' && (
+                  <>
+                    <label htmlFor="account-code">Class code</label>
+                    <input
+                      id="account-code"
+                      value={classCode}
+                      onChange={(e) => setClassCode(e.target.value.toUpperCase())}
+                      placeholder="From your teacher"
+                      autoComplete="off"
+                    />
+                  </>
+                )}
+                <Button type="submit">Continue with Google</Button>
+              </form>
+            )}
+            {serverUp === false && <small>Progress will be saved here.</small>}
+            <Button
+              variant={googleReady ? 'ghost' : 'default'}
+              onClick={() => {
+                sfx.play('tap');
+                onLocalChoose(role);
+              }}
+            >
+              {role === 'student' ? 'Play on this device' : 'Open local classroom'} <ArrowRight size={20} />
+            </Button>
+          </DialogContent>
+        )}
+      </Dialog>
+    </main>
   );
 }

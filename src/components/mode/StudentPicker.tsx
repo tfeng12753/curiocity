@@ -1,3 +1,4 @@
+import {Curio} from "../curio/Curio"
 import { useState } from 'react';
 import { motion } from 'motion/react';
 import { useClassroom } from '../../state/classroom';
@@ -30,10 +31,10 @@ export function StudentPicker({ onPicked, onBack }: { onPicked: () => void; onBa
       exit={{ opacity: 0 }}
       transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
     >
-      <div className="mode-gate__brand">
+      <section className="player-sheet"><Curio size={80} mood="wave"/><div className="mode-gate__brand">
         <p className="eyebrow">Student</p>
         <h1>Who is playing?</h1>
-        <p>Your progress is saved under your name on this computer.</p>
+        <p>Your progress is saved under your name on this device.</p>
       </div>
 
       {students.length > 0 && (
@@ -74,6 +75,6 @@ export function StudentPicker({ onPicked, onBack }: { onPicked: () => void; onBa
       <button type="button" className="mode-gate__back" onClick={onBack}>
         ← Choose student or teacher
       </button>
-    </motion.div>
+    </section></motion.div>
   );
 }
