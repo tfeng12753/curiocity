@@ -68,10 +68,7 @@ export function FractionCanvas({
   const atMaxCuts = cuts.length >= maxCuts;
   const slicing = mode === 'cut' && !atMaxCuts;
 
-  const insideShape = useCallback(
-    (point: SurfacePoint) => isInsideShape(kind, point),
-    [kind],
-  );
+  const insideShape = useCallback((point: SurfacePoint) => isInsideShape(kind, point), [kind]);
 
   const handleHover = useCallback(
     (point: SurfacePoint | null) => {
@@ -132,7 +129,12 @@ export function FractionCanvas({
   const clipId = useId();
 
   return (
-    <div className={`fraction-canvas ${nudge ? 'is-nudge' : ''}`} data-kind={kind} data-mode={mode} style={{ width: size }}>
+    <div
+      className={`fraction-canvas ${nudge ? 'is-nudge' : ''}`}
+      data-kind={kind}
+      data-mode={mode}
+      style={{ width: size }}
+    >
       <InteractiveSurface
         viewW={width}
         viewH={height}
@@ -151,9 +153,9 @@ export function FractionCanvas({
       >
         <svg viewBox={`0 0 ${width} ${height}`} className="fraction-canvas__svg">
           <defs>
-            <g id={clipId+'food'}>
-              {skin==='pizza' && <Pizza id={clipId}/>}
-              {skin==='chocolate' && <Chocolate/>}
+            <g id={clipId + 'food'}>
+              {skin === 'pizza' && <Pizza />}
+              {skin === 'chocolate' && <Chocolate />}
             </g>
             <clipPath id={clipId}>
               {kind === 'circle' ? (
@@ -162,14 +164,11 @@ export function FractionCanvas({
                 <rect x="4" y="4" width={width - 8} height={height - 8} rx="10" />
               )}
             </clipPath>
-            <filter id={clipId+"shadow"} x="-30%" y="-30%" width="160%" height="160%">
-              <feDropShadow dx="0" dy="2.4" stdDeviation="2" floodColor="#2b1d63" floodOpacity="0.28" />
-            </filter>
           </defs>
 
           {/* plate / board under the food */}
           {kind === 'circle' ? (
-            <circle cx="50" cy="50" r="48" fill="#fffdf6" stroke="#e9defb" strokeWidth="1.8" />
+            <circle cx="50" cy="50" r="48" fill="#fffdf6" stroke="#41394b" strokeWidth=".6" />
           ) : (
             <rect x="0" y="0" width={width} height={height} rx="14" fill="#ffffff" opacity="0.45" />
           )}
@@ -182,12 +181,7 @@ export function FractionCanvas({
               const offsetY = exploded ? (region.cy - height / 2) * 0.1 : 0;
 
               return (
-                <g
-                  key={region.id}
-                  transform={`translate(${offsetX} ${offsetY})`}
-                  className="fraction-piece"
-                  filter={exploded ? `url(#${clipId}shadow)` : undefined}
-                >
+                <g key={region.id} transform={`translate(${offsetX} ${offsetY})`} className="fraction-piece">
                   <path
                     d={region.path}
                     fill={isShaded ? palette.shaded : palette.base}
@@ -195,20 +189,27 @@ export function FractionCanvas({
                     strokeWidth={kind === 'circle' ? 1.6 : 1.2}
                     strokeLinejoin="round"
                   />
-                  {skin!=='plain' && <>
-                    <clipPath id={clipId+region.id}><path d={region.path}/></clipPath>
-                    <g clipPath={`url(#${clipId}${region.id})`} pointerEvents="none">
-                      <use href={'#'+clipId+'food'}/>
-                      {isShaded && <path d={region.path} fill="#5626bd" opacity=".72"/>}
-                    </g>
-                    <path d={region.path} stroke={skin==='pizza'?'#a94920':'#522e25'} fill="none" strokeWidth={cuts.length?1.4:.6}/>
-                  </>}
+                  {skin !== 'plain' && (
+                    <>
+                      <clipPath id={clipId + region.id}>
+                        <path d={region.path} />
+                      </clipPath>
+                      <g clipPath={`url(#${clipId}${region.id})`} pointerEvents="none">
+                        <use href={'#' + clipId + 'food'} />
+                        {isShaded && <path d={region.path} fill="#5626bd" opacity=".72" />}
+                      </g>
+                      <path
+                        d={region.path}
+                        stroke="#30212b"
+                        fill="none"
+                        strokeWidth={cuts.length ? 1.4 : 0.6}
+                      />
+                    </>
+                  )}
                   {isShaded && (
                     <path d={region.path} fill="#ffffff" opacity="0.14" className="fraction-piece__sheen" />
                   )}
-                  {isHot && !isShaded && (
-                    <path d={region.path} fill="#ffffff" opacity="0.38" />
-                  )}
+                  {isHot && !isShaded && <path d={region.path} fill="#ffffff" opacity="0.38" />}
                   {isShaded && (
                     <text
                       x={region.cx}
@@ -226,7 +227,6 @@ export function FractionCanvas({
                 </g>
               );
             })}
-
           </g>
 
           {guide && (
@@ -239,9 +239,7 @@ export function FractionCanvas({
           {/* The path the finger has actually travelled, so the slice reads as
               a physical motion rather than an invisible one that only shows up
               as a result. */}
-          {strokePath && (
-            <path d={strokePath} className="slice-trail" style={{ pointerEvents: 'none' }} />
-          )}
+          {strokePath && <path d={strokePath} className="slice-trail" style={{ pointerEvents: 'none' }} />}
         </svg>
       </InteractiveSurface>
 

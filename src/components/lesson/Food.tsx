@@ -1,31 +1,19 @@
 // SVG food shares the hit-test coordinate system. Each region gets a clipped
 // copy so toppings travel with their slice when the pieces separate.
-export function Pizza({ id }: { id: string }) {
+export function Pizza() {
   return (
     <>
-      <defs>
-        <radialGradient id={id + 'bread'}>
-          <stop offset=".82" stopColor="#c56525" />
-          <stop offset=".91" stopColor="#ffcf70" />
-          <stop offset="1" stopColor="#ed8e35" />
-        </radialGradient>
-        <radialGradient id={id + 'cheese'} cx=".37" cy=".32">
-          <stop stopColor="#ffe798" />
-          <stop offset="1" stopColor="#ffbd43" />
-        </radialGradient>
-      </defs>
-      <circle cx="50" cy="50" r="44" fill={'url(#' + id + 'bread)'} />
-      <circle cx="50" cy="50" r="37.8" fill="#e45d2f" />
-      <circle cx="50" cy="50" r="36.7" fill={'url(#' + id + 'cheese)'} />
-      {Array.from({ length: 28 }, (_, i) => (
+      <circle cx="50" cy="50" r="44" fill="#ffa559" />
+      <circle cx="50" cy="50" r="37.6" fill="#ffda61" stroke="#38252b" strokeWidth=".55" />
+      {Array.from({ length: 18 }, (_, i) => (
         <ellipse
           key={i}
-          transform={'rotate(' + (i * 360) / 28 + ' 50 50)'}
+          transform={'rotate(' + (i * 360) / 18 + ' 50 50)'}
           cx="50"
           cy={8.6 + (i % 3) * 0.7}
           rx={i % 2 ? 1.8 : 0.95}
           ry=".56"
-          fill={i % 3 ? '#d98532' : '#fff0a4'}
+          fill={i % 3 ? '#b75525' : '#ffdd93'}
           opacity=".76"
         />
       ))}
@@ -39,9 +27,8 @@ export function Pizza({ id }: { id: string }) {
         [46, 48],
       ].map(([x, y], i) => (
         <g key={i} transform={'translate(' + x + ' ' + y + ') rotate(' + i * 54 + ')'}>
-          <circle r="6.6" cy="1" fill="#d57526" />
-          <circle r="6.4" fill="#ee5640" stroke="#c74429" strokeWidth=".7" />
-          <path d="M-4 -2 Q-3 -5 1 -4" stroke="#ff9784" strokeWidth="1" fill="none" strokeLinecap="round" />
+          <circle r="6.4" fill="#ff604d" stroke="#38252b" strokeWidth=".55" />
+
           <circle r=".85" cx="2" cy="2" fill="#c74429" />
           <circle r=".7" cx="-2" cy="1" fill="#c74429" />
         </g>
@@ -57,8 +44,8 @@ export function Pizza({ id }: { id: string }) {
         [77, 57],
       ].map(([x, y], i) => (
         <g key={i} transform={'translate(' + x + ' ' + y + ') rotate(' + i * 67 + ')'}>
-          <path d="M0 0Q-7 -2 -3 -9Q4 -6 0 0" fill="#47a74a" />
-          <path d="M0 0Q1 -7 7 -5Q7 1 0 0" fill="#78c447" />
+          <path d="M0 0Q-7 -2 -3 -9Q4 -6 0 0" fill="#139765" />
+          <path d="M0 0Q1 -7 7 -5Q7 1 0 0" fill="#56c36b" />
           <circle r="1.7" cx="-5" cy="3" fill="#fff0a5" />
         </g>
       ))}
@@ -70,10 +57,9 @@ export function Chocolate() {
     <>
       {Array.from({ length: 8 }, (_, i) => (
         <g key={i} transform={'translate(' + (5 + 23 * (i % 4)) + ' ' + (5 + 27 * Math.floor(i / 4)) + ')'}>
-          <rect rx="2" width="21" height="25" fill="#70381f" />
-          <path d="M1 2 L20 2 17 6 4 6 4 20 1 23Z" fill="#d59468" />
-          <rect x="3" y="4" rx="2" width="15" height="16" fill="#aa6241" />
-          <path d="M6 6H15" stroke="#c98257" strokeWidth="1" strokeLinecap="round" />
+          <rect rx="3" width="21" height="25" fill="#af6243" stroke="#301e2b" strokeWidth=".7" />
+          <rect x="3" y="3" rx="2" width="15" height="19" fill="#c87b54" stroke="#672f28" strokeWidth=".55" />
+          <path d="M10.5 7.4 L12 11 L15.5 12.5 L12 14 L10.5 17.6 L9 14 L5.5 12.5 L9 11Z" fill="#7a3b32" />
         </g>
       ))}
     </>
