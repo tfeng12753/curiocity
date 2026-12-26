@@ -25,8 +25,9 @@ export function AtomCanvas({ protons, neutrons, electrons }: AtomCanvasProps) {
   return (
     <svg viewBox="0 0 100 100" className="atom-canvas__svg" aria-hidden="true">
       {/* electron orbit, always visible so there's somewhere to see electrons go */}
-      <circle cx={CENTER} cy={CENTER} r={ELECTRON_RADIUS} fill="none" stroke="#c9bdfa" strokeWidth="1" strokeDasharray="2 3" />
+      <circle cx={CENTER} cy={CENTER} r={ELECTRON_RADIUS} fill="#fff" fillOpacity=".32" stroke="#8068c6" strokeWidth="1" strokeDasharray="2 3" />
 
+      {protons+neutrons === 0 && <circle cx="50" cy="50" r="8" fill="#fff" stroke="#9d91d2" strokeDasharray="2 2"/>}
       {electrons > 0 &&
         electronDots.slice(0, electrons).map((pos, i) => (
           <motion.circle
