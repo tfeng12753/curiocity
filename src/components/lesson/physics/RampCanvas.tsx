@@ -92,15 +92,16 @@ export function RampCanvas({ target, onLand, disabled = false }: RampCanvasProps
         <svg viewBox={`0 0 ${VIEW_W} ${VIEW_H}`} className="ramp-canvas__svg">
           {/* sky + ground */}
           <rect x="0" y="0" width={VIEW_W} height={GROUND_Y} fill="none" />
-          <rect x="0" y={GROUND_Y} width={VIEW_W} height={VIEW_H - GROUND_Y} fill="#c9a877" />
-          <rect x="0" y={GROUND_Y} width={VIEW_W} height="2.4" fill="#a9834f" />
+          <rect x="0" y={GROUND_Y} width={VIEW_W} height={VIEW_H - GROUND_Y} fill="#8cd6b0" rx="3" />
+          <rect x="0" y={GROUND_Y} width={VIEW_W} height="2.4" fill="#47ac7f" rx="1" />
 
+          {[0,1,2,3,4,5].map(i=><rect key={i} x={i*16+4} y={GROUND_Y+8} width="10" height="2" rx="1" fill="white" opacity=".65"/>)}
           {/* height gauge */}
-          <line x1={GAUGE_X} y1={GAUGE_TOP_Y} x2={GAUGE_X} y2={GAUGE_BOTTOM_Y} stroke="#d8cdfa" strokeWidth="2.4" strokeLinecap="round" />
+          <line x1={GAUGE_X} y1={GAUGE_TOP_Y} x2={GAUGE_X} y2={GAUGE_BOTTOM_Y} stroke="#947adf" strokeWidth="2.4" strokeLinecap="round" />
           <circle
             cx={GAUGE_X}
             cy={GROUND_Y - previewHeight}
-            r="2.6"
+            r="3.3"
             fill={released ? '#b9a7ff' : '#5b3fe0'}
             stroke="#fff"
             strokeWidth="0.8"
