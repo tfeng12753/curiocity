@@ -5,12 +5,18 @@ import type { LandmarkKind } from '../../data/cities';
   100x100 box so the map can place them purely by position and scale.
 */
 
-function Plinth({ top = '#8ae0a6', side = '#7a5cf0' }: { top?: string; side?: string }) {
+function Plinth({ top = '#88dfba' }: { top?: string; side?: string }) {
   return (
     <g>
-      <ellipse cx="50" cy="86" rx="40" ry="13" fill={side} opacity="0.9" />
-      <path d="M10 86 C14 100 32 108 50 110 C68 108 86 100 90 86 C78 94 22 94 10 86 Z" fill={side} />
-      <ellipse cx="50" cy="82" rx="40" ry="13" fill={top} />
+      <path
+        d="M14 73 Q10 61 30 62 H70 Q94 60 86 76 C100 94 84 107 69 100 Q50 119 30 100 C10 106 1 84 14 73Z"
+        fill={top}
+      />
+      <g fill="#191624">
+        <ellipse cx="44" cy="91" rx="1.8" ry="3" />
+        <ellipse cx="56" cy="91" rx="1.8" ry="3" />
+        <path d="M44 98 Q50 104 56 98" fill="none" stroke="#191624" strokeWidth="1.7" strokeLinecap="round" />
+      </g>
     </g>
   );
 }
@@ -40,7 +46,16 @@ export function Landmark({ kind }: { kind: LandmarkKind }) {
           <path d="M50 24 L72 66 L28 66 Z" fill="#5ad8f5" />
           <rect x="24" y="60" width="26" height="22" rx="6" fill="#ffc24a" />
           <circle cx="68" cy="70" r="12" fill="#ff6f9c" />
-          <rect x="44" y="46" width="14" height="14" rx="4" fill="#fff" opacity="0.7" transform="rotate(18 51 53)" />
+          <rect
+            x="44"
+            y="46"
+            width="14"
+            height="14"
+            rx="4"
+            fill="#fff"
+            opacity="0.7"
+            transform="rotate(18 51 53)"
+          />
         </svg>
       );
     case 'multiplication-market':
@@ -80,7 +95,15 @@ export function Landmark({ kind }: { kind: LandmarkKind }) {
           <rect x="20" y="54" width="18" height="28" rx="8" fill="#9b82ff" />
           <rect x="62" y="54" width="18" height="28" rx="8" fill="#9b82ff" />
           <path d="M30 42 L50 24 L70 42 Z" fill="#ffc24a" />
-          <text x="50" y="70" textAnchor="middle" fontSize="20" fontWeight="800" fill="#fff" fontFamily="'Baloo 2', sans-serif">
+          <text
+            x="50"
+            y="70"
+            textAnchor="middle"
+            fontSize="20"
+            fontWeight="800"
+            fill="#fff"
+            fontFamily="'Baloo 2', sans-serif"
+          >
             12
           </text>
         </svg>
@@ -119,7 +142,16 @@ export function Landmark({ kind }: { kind: LandmarkKind }) {
           <Plinth top="#8ce3c6" side="#2fc2ec" />
           <path d="M24 80 A26 26 0 0 1 76 80 Z" fill="#5b3fe0" />
           <circle cx="50" cy="42" r="12" fill="#ff9d5c" />
-          <ellipse cx="50" cy="42" rx="22" ry="7" fill="none" stroke="#ffd678" strokeWidth="3" transform="rotate(-20 50 42)" />
+          <ellipse
+            cx="50"
+            cy="42"
+            rx="22"
+            ry="7"
+            fill="none"
+            stroke="#ffd678"
+            strokeWidth="3"
+            transform="rotate(-20 50 42)"
+          />
         </svg>
       );
     case 'atom-tower':
