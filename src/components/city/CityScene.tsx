@@ -116,7 +116,7 @@ export function CityScene({ cityId, onBack, onOpenLevel }: CitySceneProps) {
   // problem on a short-but-wide window (a laptop with a shallow browser
   // window, not just a phone). Below either, fall back to the plain
   // scrollable list, which has no such fixed-height assumptions.
-  const compact = useMediaQuery('(max-width: 900px), (max-height: 820px)');
+  const compact = useMediaQuery('(max-width: 900px), (max-height: 660px)');
 
   /**
    * Where the student currently stands: the first level they have not finished
@@ -329,7 +329,7 @@ export function CityScene({ cityId, onBack, onOpenLevel }: CitySceneProps) {
               >
                 <DwellTarget onActivate={() => openLevel(level)} dwellMs={900}>
                   <button
-                    className="map-node__button"
+                    title={level.tagline} className="map-node__button"
                     onClick={() => openLevel(level)}
                     onMouseEnter={() => sfx.play('hover')}
                     aria-label={`${level.name}. ${level.tagline}. ${
@@ -365,14 +365,14 @@ export function CityScene({ cityId, onBack, onOpenLevel }: CitySceneProps) {
 
       <div className="city__hint">
         {city.status === 'playable'
-          ? 'Tip: the glowing destination is ready to explore. Hover a place to see what you will learn.'
+          ? 'Choose a glowing island to start.'
           : 'This city is still under construction - explore Math City to play the full lesson.'}
       </div>
 
       <AnimatePresence>
         {toast && (
           <motion.div
-            className="city__toast"
+            role="status" className="city__toast"
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 10 }}

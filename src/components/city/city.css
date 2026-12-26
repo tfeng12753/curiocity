@@ -384,7 +384,7 @@
    in sync with that JS condition, since these rules are what make the list
    layout's HUD/subtitle actually fit instead of still assuming the wide
    road-map's fixed-pixel vertical spacing. */
-@media (max-width: 900px), (max-height: 820px) {
+@media (max-width: 900px), (max-height: 660px) {
   .city {
     overflow-y: auto;
     overflow-x: hidden;
