@@ -1,4 +1,5 @@
-import { useCallback, useMemo, useState } from 'react';
+import { Pizza, Chocolate } from './Food';
+import { useId, useCallback, useMemo, useState } from 'react';
 import { InteractiveSurface, type SurfacePoint } from '../../tracker/InteractiveSurface';
 import {
   buildRegions,
@@ -128,10 +129,10 @@ export function FractionCanvas({
   );
 
   const guide = preview ? cutGuideLine(kind, preview) : null;
-  const clipId = `clip-${kind}-${skin}`;
+  const clipId = useId();
 
   return (
-    <div className={`fraction-canvas ${nudge ? 'is-nudge' : ''}`} style={{ width: size }}>
+    <div className={`fraction-canvas ${nudge ? 'is-nudge' : ''}`} data-kind={kind} data-mode={mode} style={{ width: size }}>
       <InteractiveSurface
         viewW={width}
         viewH={height}
@@ -150,6 +151,10 @@ export function FractionCanvas({
       >
         <svg viewBox={`0 0 ${width} ${height}`} className="fraction-canvas__svg">
           <defs>
+            <g id={clipId+'food'}>
+              {skin==='pizza' && <Pizza id={clipId}/>}
+              {skin==='chocolate' && <Chocolate/>}
+            </g>
             <clipPath id={clipId}>
               {kind === 'circle' ? (
                 <circle cx="50" cy="50" r="44" />
@@ -157,14 +162,14 @@ export function FractionCanvas({
                 <rect x="4" y="4" width={width - 8} height={height - 8} rx="10" />
               )}
             </clipPath>
-            <filter id="piece-shadow" x="-30%" y="-30%" width="160%" height="160%">
+            <filter id={clipId+"shadow"} x="-30%" y="-30%" width="160%" height="160%">
               <feDropShadow dx="0" dy="2.4" stdDeviation="2" floodColor="#2b1d63" floodOpacity="0.28" />
             </filter>
           </defs>
 
           {/* plate / board under the food */}
           {kind === 'circle' ? (
-            <circle cx="50" cy="50" r="48" fill="#ffffff" opacity="0.5" />
+            <circle cx="50" cy="50" r="48" fill="#fffdf6" stroke="#e9defb" strokeWidth="1.8" />
           ) : (
             <rect x="0" y="0" width={width} height={height} rx="14" fill="#ffffff" opacity="0.45" />
           )}
@@ -181,7 +186,7 @@ export function FractionCanvas({
                   key={region.id}
                   transform={`translate(${offsetX} ${offsetY})`}
                   className="fraction-piece"
-                  filter={exploded ? 'url(#piece-shadow)' : undefined}
+                  filter={exploded ? `url(#${clipId}shadow)` : undefined}
                 >
                   <path
                     d={region.path}
@@ -190,6 +195,14 @@ export function FractionCanvas({
                     strokeWidth={kind === 'circle' ? 1.6 : 1.2}
                     strokeLinejoin="round"
                   />
+                  {skin!=='plain' && <>
+                    <clipPath id={clipId+region.id}><path d={region.path}/></clipPath>
+                    <g clipPath={`url(#${clipId}${region.id})`} pointerEvents="none">
+                      <use href={'#'+clipId+'food'}/>
+                      {isShaded && <path d={region.path} fill="#5626bd" opacity=".72"/>}
+                    </g>
+                    <path d={region.path} stroke={skin==='pizza'?'#a94920':'#522e25'} fill="none" strokeWidth={cuts.length?1.4:.6}/>
+                  </>}
                   {isShaded && (
                     <path d={region.path} fill="#ffffff" opacity="0.14" className="fraction-piece__sheen" />
                   )}
@@ -214,48 +227,7 @@ export function FractionCanvas({
               );
             })}
 
-            {/* Toppings ride on top of the pieces. They used to be hidden the
-                moment the shape exploded, which meant succeeding turned the
-                pizza into a plain yellow disc at exactly the moment it should
-                look most rewarding - so they stay put now. */}
-            {skin === 'pizza' && (
-              <g opacity="0.85" style={{ pointerEvents: 'none' }}>
-                {[
-                  [34, 32],
-                  [64, 30],
-                  [72, 58],
-                  [30, 64],
-                  [50, 72],
-                  [50, 46],
-                ].map(([cx, cy], i) => (
-                  <circle key={i} cx={cx} cy={cy} r="4.6" fill="#e4562f" stroke="#c23d1c" strokeWidth="0.8" />
-                ))}
-              </g>
-            )}
-
-            {!exploded && skin === 'chocolate' && (
-              <g stroke="#6f452d" strokeWidth="1" opacity="0.5" style={{ pointerEvents: 'none' }}>
-                <path d={`M 4 ${height / 2} H ${width - 4}`} />
-                <path d={`M ${width / 4} 4 V ${height - 4}`} />
-                <path d={`M ${width / 2} 4 V ${height - 4}`} />
-                <path d={`M ${(width * 3) / 4} 4 V ${height - 4}`} />
-              </g>
-            )}
           </g>
-
-          {/* crust ring keeps the pizza reading as a pizza after it is cut */}
-          {kind === 'circle' && skin === 'pizza' && !exploded && (
-            <circle
-              cx="50"
-              cy="50"
-              r="44"
-              fill="none"
-              stroke={palette.crust}
-              strokeWidth="6"
-              opacity="0.95"
-              style={{ pointerEvents: 'none' }}
-            />
-          )}
 
           {guide && (
             <g className="cut-guide" style={{ pointerEvents: 'none' }}>

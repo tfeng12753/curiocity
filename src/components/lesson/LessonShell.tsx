@@ -1,3 +1,4 @@
+import { Progress } from '../progress';
 import { useEffect, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { sfx } from '../../audio/sound';
@@ -22,18 +23,8 @@ interface LessonShellProps {
   pathLabel: string;
   scenes: LessonScene[];
   onExit: () => void;
-  /** Passed straight to WorkshopBackdrop - defaults to fraction notation, so
-   *  only a non-maths lesson needs to override it. */
-  backdropSymbols?: string[];
 }
-
-/**
- * The chrome every lesson shares (HUD, camera gate, backdrop, step dots),
- * factored out so new lessons don't duplicate it - and so the original,
- * already-tested FractionLesson.tsx can stay exactly as it is rather than
- * being refactored to use this.
- */
-export function LessonShell({ pathLabel, scenes, onExit, backdropSymbols }: LessonShellProps) {
+export function LessonShell({ pathLabel, scenes, onExit }: LessonShellProps) {
   const [index, setIndex] = useState(0);
   const { mode, status } = useTrackerState();
 
@@ -59,13 +50,14 @@ export function LessonShell({ pathLabel, scenes, onExit, backdropSymbols }: Less
   return (
     <motion.div
       className={`lesson ${isChallenge ? 'lesson--challenge' : ''} ${cameraActive ? 'lesson--camera' : ''}`}
-      data-city="math"
+      data-city={cityName.split(' ')[0].toLowerCase()}
+      data-scene={scene.id}
       initial={{ opacity: 0, scale: 1.06 }}
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.98 }}
       transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
     >
-      <WorkshopBackdrop challenge={isChallenge} symbols={backdropSymbols} />
+      <WorkshopBackdrop />
       {cameraActive && <CameraStage />}
       {cameraActive && <AirTrail />}
 
@@ -78,13 +70,14 @@ export function LessonShell({ pathLabel, scenes, onExit, backdropSymbols }: Less
           </DwellTarget>
 
           <div className="lesson__crumbs">
-            <span className="lesson__path">{pathLabel}</span>
-            <strong>{scene.title}</strong>
-            <div className="lesson__steps" aria-label={`Step ${index + 1} of ${scenes.length - 1}`}>
-              {scenes.slice(0, -1).map((item, i) => (
-                <span key={item.id} className={i <= index ? 'is-done' : ''} />
-              ))}
+            <div className="lesson-meta">
+              <span>{pathLabel.split(' / ')[1]}</span>{' '}
+              <span>
+                {index + 1} / {scenes.length - 1}
+              </span>
             </div>
+            <strong>{scene.title}</strong>
+            <Progress aria-label="Lesson progress" value={(100 * (index + 1)) / (scenes.length - 1)} />
           </div>
 
           <div className="lesson__tools">

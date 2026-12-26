@@ -1,3 +1,4 @@
+import { MessageCircleQuestion } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
 import { Curio, type CurioMood } from '../curio/Curio';
@@ -32,10 +33,11 @@ const THINKING_LINES = [
 ];
 
 /** Types Curio's line out so children read it instead of skipping it. */
-function useTypewriter(text: string, speed = 16) {
+function useTypewriter(text: string, speed = 12) {
   const [shown, setShown] = useState(text);
 
   useEffect(() => {
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches){ setShown(text);return }
     setShown('');
     let index = 0;
     const id = setInterval(() => {
@@ -155,7 +157,7 @@ export function DialogueBox({ text, mood = 'idle', instruction, topic, children 
 
   return (
     <motion.div
-      className="dialogue"
+      className="dialogue" data-mood={mood}
       initial={{ opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ type: 'spring', stiffness: 200, damping: 22 }}
@@ -285,7 +287,7 @@ export function DialogueBox({ text, mood = 'idle', instruction, topic, children 
                 {aiEnabled && (
                   <DwellTarget onActivate={openAsk}>
                     <button className="btn btn--ghost btn--sm dialogue__ask-open" onClick={openAsk}>
-                      {micSupported ? '🎙️ Ask me anything' : '💬 Ask me anything'}
+                      <MessageCircleQuestion size={19}/> Ask Curio
                     </button>
                   </DwellTarget>
                 )}

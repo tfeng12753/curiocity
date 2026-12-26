@@ -324,8 +324,8 @@ export function FractionTask({
           <>
             <span className="dialogue__hint">
               {phase === 'cut'
-                ? 'Swipe your finger straight across the shape to slice it (or drag with the mouse).'
-                : 'Hold your finger still over a part to colour it (or click).'}
+                ? 'Swipe or drag from one edge to the other.'
+                : 'Point or tap to colour a piece.'}
             </span>
             {mistakeCount >= 2 && (
               <DwellTarget onActivate={requestHint} disabled={hintLoading}>

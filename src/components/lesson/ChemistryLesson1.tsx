@@ -88,7 +88,6 @@ export function ChemistryLesson1({ onExit, onKeepExploring }: ChemistryLesson1Pr
       pathLabel="Chemistry City / Atoms & Elements / Level 01"
       scenes={scenes}
       onExit={onExit}
-      backdropSymbols={['H', 'He', 'C', 'e-', 'p+']}
     />
   );
 }

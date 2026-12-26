@@ -98,7 +98,6 @@ export function PhysicsLesson1({ onExit, onKeepExploring }: PhysicsLesson1Props)
       pathLabel="Physics City / Motion Ramps / Level 01"
       scenes={scenes}
       onExit={onExit}
-      backdropSymbols={['→', '↗', '⚡', '⤴', '●']}
     />
   );
 }
