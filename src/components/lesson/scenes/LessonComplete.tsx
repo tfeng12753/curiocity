@@ -49,7 +49,8 @@ export function LessonComplete({
   onKeepExploring,
   chapterCompleteNote,
 }: LessonCompleteProps) {
-  const { completeLevel, awardBadge } = useProgress();
+  const { completeLevel, awardBadge, isLevelComplete } = useProgress();
+  const [replay] = useState(() => isLevelComplete(cityId,levelId));
 
   useEffect(() => {
     completeLevel(cityId, levelId);
@@ -108,7 +109,7 @@ export function LessonComplete({
           </span>
           <h1>{title}</h1>
           <p>{curioRecap ?? blurb}</p>
-          {vehicle && (
+          {vehicle && !replay && (
             <p className="complete__reward-line">
               <Icon name={vehicle.icon} size={22} />
               New ride unlocked: {vehicle.name}!
@@ -135,7 +136,7 @@ export function LessonComplete({
           </span>
           <div>
             <strong>{badge.name}</strong>
-            <span>New badge earned</span>
+            <span>{replay ? "Level mastered" : "+" + (level?.coinReward ?? 0) + " coins · New badge"}</span>
           </div>
         </motion.div>
       )}

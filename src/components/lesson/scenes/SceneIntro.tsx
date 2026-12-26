@@ -9,10 +9,10 @@ import { Confetti } from '../Confetti';
 type Step = 'greet' | 'ask' | 'wrong' | 'correct';
 
 const LINES: Record<Step, string> = {
-  greet: "Hi there, I'm Curio - I am SO happy you came! Today we get to learn about fractions together.",
-  ask: 'First, look at this pizza. Is it one whole, or is it broken into pieces?',
-  wrong: 'Look again - nobody has cut it yet. Every single piece is still joined up!',
-  correct: 'Exactly! When we have all of something, we have ONE WHOLE.',
+  greet: "Let’s share a pizza! We’ll learn about fractions as we slice it.",
+  ask: 'Is this pizza one whole or has it been cut into pieces?',
+  wrong: 'Take another look. Can you see any cuts in the pizza?',
+  correct: 'That’s right! The entire pizza makes one whole.',
 };
 
 export function SceneIntro({ onNext }: { onNext: () => void }) {
@@ -54,7 +54,7 @@ export function SceneIntro({ onNext }: { onNext: () => void }) {
       <DialogueBox
         text={LINES[step]}
         mood={step === 'correct' ? 'cheer' : step === 'wrong' ? 'think' : step === 'greet' ? 'wave' : 'idle'}
-        instruction={step === 'greet' ? undefined : step === 'correct' ? 'ONE WHOLE = ALL OF IT' : 'YOUR TURN'}
+        instruction={step === 'greet' ? undefined : step === 'correct' ? 'ONE WHOLE = ALL OF IT' : undefined}
       >
         {step === 'greet' && (
           <DwellTarget onActivate={() => setStep('ask')} dwellMs={750}>
@@ -72,12 +72,12 @@ export function SceneIntro({ onNext }: { onNext: () => void }) {
                   pieces" is a knife, which sits badly in a set built to feel
                   friendly. The words carry it. */}
               <button className="choice" onClick={() => answer(true)}>
-                It's one whole
+                <b>A</b> It's one whole
               </button>
             </DwellTarget>
             <DwellTarget onActivate={() => answer(false)} dwellMs={800}>
               <button className={`choice ${step === 'wrong' ? 'is-nudge' : ''}`} onClick={() => answer(false)}>
-                It's in pieces
+                <b>B</b> It's in pieces
               </button>
             </DwellTarget>
           </div>

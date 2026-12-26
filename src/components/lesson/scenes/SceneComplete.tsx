@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { sfx } from '../../../audio/sound';
 import { BADGES, useProgress } from '../../../state/progress';
@@ -30,7 +30,8 @@ interface SceneCompleteProps {
 }
 
 export function SceneComplete({ onReturn, onKeepExploring }: SceneCompleteProps) {
-  const { completeLevel, awardBadge } = useProgress();
+  const { completeLevel, awardBadge, isLevelComplete } = useProgress();
+  const [replay] = useState(() => isLevelComplete('math','fractions'));
 
   useEffect(() => {
     completeLevel('math', 'fractions');
@@ -80,7 +81,7 @@ export function SceneComplete({ onReturn, onKeepExploring }: SceneCompleteProps)
         </span>
         <div>
           <strong>{BADGES['fraction-explorer'].name}</strong>
-          <span>New badge earned</span>
+          <span>{replay ? 'Level mastered' : '+20 coins · Bike unlocked'}</span>
         </div>
       </motion.div>
 
