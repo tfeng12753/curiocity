@@ -209,7 +209,7 @@ export function describeProgress(state: ProgressState) {
     isLevelUnlocked,
     cityProgress: (cityId: CityId) => ({
       done: CITIES[cityId].levels.filter((level) => isLevelComplete(cityId, level.id)).length,
-      total: CITIES[cityId].levels.length,
+      total: CITIES[cityId].levels.filter(level => level.status === 'playable').length,
     }),
     totalComplete: CITY_ORDER.reduce(
       (sum, cityId) =>
@@ -324,7 +324,7 @@ export function ProgressProvider({
       equipCosmetic,
       cityProgress: (cityId: CityId) => ({
         done: CITIES[cityId].levels.filter((level) => isLevelComplete(cityId, level.id)).length,
-        total: CITIES[cityId].levels.length,
+        total: CITIES[cityId].levels.filter(level => level.status === 'playable').length,
       }),
       totalComplete: CITY_ORDER.reduce(
         (sum, cityId) =>
