@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Globe2, ChartNoAxesColumn, Trophy, Shirt, Settings } from 'lucide-react';
 import { sfx } from '../../audio/sound';
 import { useProgress } from '../../state/progress';
 import { Logo } from './Logo';
@@ -36,7 +37,7 @@ export function TopNav({ onHome, openPanel, onOpenPanel, compact = false, onLeav
       <nav className="topnav__links" aria-label="Main">
         <DwellTarget onActivate={onHome}>
           <button className="topnav__link" onClick={onHome}>
-            World
+            <Globe2/> World
           </button>
         </DwellTarget>
         <DwellTarget onActivate={() => onOpenPanel(openPanel === 'progress' ? null : 'progress')}>
@@ -44,7 +45,7 @@ export function TopNav({ onHome, openPanel, onOpenPanel, compact = false, onLeav
             className={`topnav__link ${openPanel === 'progress' ? 'is-active' : ''}`}
             onClick={() => onOpenPanel(openPanel === 'progress' ? null : 'progress')}
           >
-            My Progress
+            <ChartNoAxesColumn/> My Progress
           </button>
         </DwellTarget>
         <DwellTarget onActivate={() => onOpenPanel(openPanel === 'achievements' ? null : 'achievements')}>
@@ -52,7 +53,7 @@ export function TopNav({ onHome, openPanel, onOpenPanel, compact = false, onLeav
             className={`topnav__link ${openPanel === 'achievements' ? 'is-active' : ''}`}
             onClick={() => onOpenPanel(openPanel === 'achievements' ? null : 'achievements')}
           >
-            Achievements
+            <Trophy/> Achievements
           </button>
         </DwellTarget>
         <DwellTarget onActivate={() => onOpenPanel(openPanel === 'customize' ? null : 'customize')}>
@@ -60,7 +61,7 @@ export function TopNav({ onHome, openPanel, onOpenPanel, compact = false, onLeav
             className={`topnav__link ${openPanel === 'customize' ? 'is-active' : ''}`}
             onClick={() => onOpenPanel(openPanel === 'customize' ? null : 'customize')}
           >
-            Customize
+            <Shirt/> Customize
           </button>
         </DwellTarget>
       </nav>
@@ -88,7 +89,7 @@ export function TopNav({ onHome, openPanel, onOpenPanel, compact = false, onLeav
             aria-label="Settings"
             title="Settings"
           >
-            ⚙️
+            <Settings size={20}/>
           </button>
         </DwellTarget>
         <DwellTarget onActivate={toggleMute}>

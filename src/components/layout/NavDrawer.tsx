@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import {Progress} from '../progress'
+import {useEffect, useState} from 'react';
 import { motion } from 'motion/react';
 import { CITIES, CITY_ORDER } from '../../data/cities';
 import { BADGES, useProgress } from '../../state/progress';
@@ -17,6 +18,11 @@ import './layout.css';
 
 export function NavDrawer({ panel, onClose }: { panel: NavPanel; onClose: () => void }) {
   const { isLevelComplete, cityProgress, badges, totalComplete, totalLevels } = useProgress();
+  useEffect(()=>{
+    const key=(e:KeyboardEvent)=>{if(e.key==='Escape') onClose()}
+    window.addEventListener('keydown',key)
+    return ()=>window.removeEventListener('keydown',key)
+  },[onClose])
   if (!panel) return null;
 
   return (
@@ -35,7 +41,7 @@ export function NavDrawer({ panel, onClose }: { panel: NavPanel; onClose: () => 
         exit={{ x: '100%' }}
         transition={{ type: 'spring', stiffness: 260, damping: 30 }}
       >
-        <DwellTarget onActivate={onClose}>
+        <DwellTarget className="drawer-dismiss" onActivate={onClose}>
           <button className="drawer__close" onClick={onClose} aria-label="Close panel">
             ✕
           </button>
@@ -70,9 +76,7 @@ export function NavDrawer({ panel, onClose }: { panel: NavPanel; onClose: () => 
                         {done} / {total}
                       </span>
                     </div>
-                    <div className="progress-bar">
-                      <div className="progress-bar__fill" style={{ width: `${(done / total) * 100}%` }} />
-                    </div>
+                    <Progress value={done/total*100} aria-label={city.name+' progress'}/>
                     <ul className="drawer__levels">
                       {city.levels.map((level) => {
                         const done_ = isLevelComplete(cityId, level.id);
@@ -116,7 +120,7 @@ export function NavDrawer({ panel, onClose }: { panel: NavPanel; onClose: () => 
                       </span>
                     </div>
                     <strong>{badge.name}</strong>
-                    <span>{earned ? badge.description : 'Not earned yet'}</span>
+                    <span>{badge.description}</span>
                   </motion.div>
                 );
               })}
@@ -305,9 +309,7 @@ function SettingsPanel() {
     <>
       <h2>Settings</h2>
       <p className="drawer__sub">
-        Check the camera is seeing you, and decide how much of Curio is switched on.
-        She can talk out loud and answer questions of her own; both use an online
-        service, so you can turn them down here and everything still works.
+        Choose a camera and how Curio talks to you. Online voices and answers need an internet connection.
       </p>
 
       <section className="drawer__city">
