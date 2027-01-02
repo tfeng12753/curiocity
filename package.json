@@ -1,9 +1,9 @@
 {
-  "name": "learnverse",
+  "name": "curio-city",
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "LEARNVERSE - an explorable learning world for elementary schoolers, with a hand-tracked interactive fractions lesson.",
+  "description": "Curio-City - an explorable learning world for elementary schoolers, with a hand-tracked interactive fractions lesson.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/tfeng12753/curiocity.git"
@@ -16,7 +16,8 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "sync:wasm": "node scripts/sync-mediapipe-wasm.mjs",
-    "postinstall": "node scripts/sync-mediapipe-wasm.mjs"
+    "postinstall": "node scripts/sync-mediapipe-wasm.mjs",
+    "test:server": "node --test server/accounts.test.mjs"
   },
   "dependencies": {
     "@mediapipe/tasks-vision": "^1.0.1",

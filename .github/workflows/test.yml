@@ -1,0 +1,26 @@
+name: Tests
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run test:server
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Play through a whole lesson
+        run: |
+          npx vite --port 5173 &
+          curl --retry 20 --retry-connrefused --retry-delay 1 -sf http://localhost:5173 >/dev/null
+          node scripts/playthrough.mjs

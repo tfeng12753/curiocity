@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -220,6 +221,42 @@ export function describeProgress(state: ProgressState) {
   };
 }
 
+/*
+  Marks progress made on this device that the server hasn't confirmed yet, so an offline lesson is
+  added to the account later instead of being replaced by the older copy there.
+*/
+const unsyncedKey = (studentId: string) => `${progressStorageKey(studentId)}:unsynced`;
+const unsynced = {
+  get: (studentId: string) => {
+    try {
+      return localStorage.getItem(unsyncedKey(studentId)) !== null;
+    } catch {
+      return false;
+    }
+  },
+  set: (studentId: string, value: boolean) => {
+    try {
+      if (value) localStorage.setItem(unsyncedKey(studentId), '1');
+      else localStorage.removeItem(unsyncedKey(studentId));
+    } catch {
+      /* same as saveProgress */
+    }
+  },
+};
+
+/** Everything earned in either copy. Only used when this device has unsynced progress. */
+function mergeProgress(remote: ProgressState, local: ProgressState): ProgressState {
+  const union = <T,>(a: T[], b: T[]) => [...new Set([...a, ...b])];
+  return {
+    completed: union(remote.completed, local.completed),
+    badges: union(remote.badges, local.badges),
+    coins: Math.max(remote.coins, local.coins),
+    unlockedVehicles: union(remote.unlockedVehicles, local.unlockedVehicles),
+    unlockedCosmetics: union(remote.unlockedCosmetics, local.unlockedCosmetics),
+    equippedCosmetics: local.equippedCosmetics,
+  };
+}
+
 const key = (cityId: CityId, levelId: string) => `${cityId}/${levelId}`;
 
 export function ProgressProvider({
@@ -233,6 +270,10 @@ export function ProgressProvider({
 }) {
   const [state, setState] = useState<ProgressState>(() => loadProgress(studentId));
   const [remoteReady, setRemoteReady] = useState(!remoteToken);
+  const latest = useRef(state);
+  latest.current = state;
+  /** The last state that did not come from the student doing something, so needs no upload. */
+  const settled = useRef(state);
 
   useEffect(() => {
     if (!remoteToken) {
@@ -240,25 +281,43 @@ export function ProgressProvider({
       return;
     }
     let cancelled = false;
-    fetchRemoteProgress(remoteToken)
-      .then((data) => {
-        if (cancelled) return;
-        setState(normalizeProgress(data.progress));
-        setRemoteReady(true);
-      })
-      .catch(() => {
-        if (!cancelled) setRemoteReady(true);
-      });
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    // Nothing is uploaded until the account's own progress has loaded: a sleeping server can take
+    // a minute to answer, and uploading before then would overwrite it with this device's copy.
+    const load = (attempt: number) => {
+      fetchRemoteProgress(remoteToken)
+        .then((data) => {
+          if (cancelled) return;
+          const remote = normalizeProgress(data.progress);
+          if (unsynced.get(studentId)) {
+            setState(mergeProgress(remote, latest.current));
+          } else {
+            settled.current = remote;
+            setState(remote);
+          }
+          setRemoteReady(true);
+        })
+        .catch(() => {
+          if (!cancelled) timer = setTimeout(() => load(attempt + 1), Math.min(30_000, 2000 * 2 ** attempt));
+        });
+    };
+    load(0);
     return () => {
       cancelled = true;
+      clearTimeout(timer);
     };
-  }, [remoteToken]);
+  }, [remoteToken, studentId]);
 
   useEffect(() => {
     saveProgress(studentId, state);
-    if (remoteToken && remoteReady) {
-      saveRemoteProgress(remoteToken, state).catch(() => undefined);
-    }
+    if (!remoteToken || state === settled.current) return;
+    unsynced.set(studentId, true);
+    if (!remoteReady) return;
+    saveRemoteProgress(remoteToken, state)
+      .then(() => {
+        if (latest.current === state) unsynced.set(studentId, false);
+      })
+      .catch(() => undefined);
   }, [studentId, state, remoteToken, remoteReady]);
 
   const completeLevel = useCallback((cityId: CityId, levelId: string) => {

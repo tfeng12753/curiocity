@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   accountsHealth,
+  ApiError,
   fetchMe,
   logout as logoutRequest,
   signInWithGoogle,
@@ -81,8 +82,9 @@ function bootSession(): Promise<BootResult> {
     try {
       const data = await fetchMe(existing);
       return { token: existing, user: data.user, error: null };
-    } catch {
-      writeToken(null);
+    } catch (error) {
+      // Only an actual rejection signs the student out, not a server that is asleep or offline.
+      if (error instanceof ApiError && error.status === 401) writeToken(null);
       return { token: null, user: null, error: null };
     }
   })();

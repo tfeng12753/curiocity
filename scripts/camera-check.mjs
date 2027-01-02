@@ -4,7 +4,7 @@
 import { chromium } from 'playwright';
 
 const browser = await chromium.launch({
-  executablePath: '/usr/local/bin/google-chrome',
+  executablePath: process.env.CHROME_PATH,
   args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'],
 });
 const context = await browser.newContext({

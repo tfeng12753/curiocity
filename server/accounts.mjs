@@ -4,12 +4,14 @@
   to keep each account. No extra dependencies: Node crypto + a JSON file.
 */
 import { randomBytes } from 'node:crypto';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const SERVER_DIR = dirname(fileURLToPath(import.meta.url));
-const DATA_PATH = join(SERVER_DIR, 'data', 'accounts.json');
+// Set DATA_DIR to a persistent disk when hosting: on a free instance the default folder is wiped
+// on every restart, and every account with it.
+const DATA_PATH = join(process.env.DATA_DIR || join(SERVER_DIR, 'data'), 'accounts.json');
 
 function loadRootEnv() {
   try {
@@ -49,14 +51,21 @@ function loadStore() {
       progress: parsed.progress && typeof parsed.progress === 'object' ? parsed.progress : {},
       sessions: parsed.sessions && typeof parsed.sessions === 'object' ? parsed.sessions : {},
     };
-  } catch {
-    return emptyStore();
+  } catch (error) {
+    if (error.code === 'ENOENT') return emptyStore();
+    // Treating an unreadable file as empty would overwrite every account on the next save.
+    throw new Error(`Account data could not be read: ${error.message}`);
   }
 }
 
 function saveStore(store) {
   mkdirSync(dirname(DATA_PATH), { recursive: true });
-  writeFileSync(DATA_PATH, JSON.stringify(store, null, 2));
+  for (const [token, session] of Object.entries(store.sessions)) {
+    if (session.exp < Date.now()) delete store.sessions[token];
+  }
+  // Write then rename, so a crash mid-write can't leave half a file.
+  writeFileSync(`${DATA_PATH}.tmp`, JSON.stringify(store, null, 2));
+  renameSync(`${DATA_PATH}.tmp`, DATA_PATH);
 }
 
 function id(prefix) {
@@ -256,6 +265,8 @@ export async function handleAccountRequest(req, res, readJsonBody) {
   }
 
   if (req.method === 'PUT' && url === '/api/progress') {
+    // Read the body before the store: waiting in between would drop another request's save.
+    const body = await readJsonBody(req);
     const store = loadStore();
     const user = userFromToken(store, bearer(req));
     if (!user) {
@@ -266,7 +277,6 @@ export async function handleAccountRequest(req, res, readJsonBody) {
       json(res, 403, { error: 'Only student accounts save lesson progress.' });
       return true;
     }
-    const body = await readJsonBody(req);
     const progress = body.progress && typeof body.progress === 'object' ? body.progress : body;
     store.progress[user.id] = {
       completed: Array.isArray(progress.completed) ? progress.completed : [],
@@ -311,14 +321,15 @@ export async function handleAccountRequest(req, res, readJsonBody) {
   }
 
   if (req.method === 'POST' && url === '/api/class/reset') {
+    // Read the body before the store: waiting in between would drop another request's save.
+    const body = await readJsonBody(req);
     const store = loadStore();
     const user = userFromToken(store, bearer(req));
     if (!user || user.role !== 'teacher') {
       json(res, 403, { error: 'Only the teacher can reset a student.' });
       return true;
     }
-    const body = await readJsonBody(req);
-    const student = store.users[body.studentId];
+    const student = Object.hasOwn(store.users, body.studentId) ? store.users[body.studentId] : null;
     if (!student || student.classId !== user.classId || student.role !== 'student') {
       json(res, 404, { error: 'That student is not in your class.' });
       return true;

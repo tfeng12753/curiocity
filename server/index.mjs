@@ -293,6 +293,27 @@ function fetchHint(context) {
   return callIFM('hint', context);
 }
 
+/*
+  A ceiling per visitor on the endpoints that cost money. The browser has its own budgets, but
+  those don't stop someone calling this server directly. Generous, because a whole classroom can
+  share one address. Repeats served from the cache are counted too.
+*/
+const PAID_ROUTES = new Set(['/api/speak', '/api/hint', '/api/curio']);
+const RATE_WINDOW_MS = 10 * 60 * 1000;
+const RATE_LIMIT = Number(process.env.RATE_LIMIT) || 600;
+const hits = new Map();
+
+function overLimit(req) {
+  // The last entry is the one added by the host's own proxy; earlier ones can be forged.
+  const ip = String(req.headers['x-forwarded-for'] ?? '').split(',').pop().trim() || req.socket.remoteAddress;
+  const now = Date.now();
+  if (hits.size > 5000) for (const [k, v] of hits) if (v.resetAt < now) hits.delete(k);
+  let entry = hits.get(ip);
+  if (!entry || entry.resetAt < now) hits.set(ip, (entry = { count: 0, resetAt: now + RATE_WINDOW_MS }));
+  entry.count += 1;
+  return entry.count > RATE_LIMIT;
+}
+
 function withCors(res) {
   res.setHeader('Access-Control-Allow-Origin', ALLOWED_ORIGIN);
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, OPTIONS');
@@ -302,6 +323,7 @@ function withCors(res) {
 function readJsonBody(req) {
   return new Promise((resolve, reject) => {
     let body = '';
+    req.setEncoding('utf8'); // so a character split across two chunks survives
     req.on('data', (chunk) => {
       body += chunk;
       if (body.length > 80_000) req.destroy(new Error('Body too large'));
@@ -327,6 +349,13 @@ const server = createServer(async (req, res) => {
 
   if (req.method === 'GET' && req.url === '/healthz') {
     res.writeHead(200, { 'content-type': 'text/plain' }).end('ok');
+    return;
+  }
+
+  if (req.method === 'POST' && PAID_ROUTES.has(req.url) && overLimit(req)) {
+    res.writeHead(429, { 'content-type': 'application/json' }).end(
+      JSON.stringify({ error: 'Too many requests - try again in a few minutes' }),
+    );
     return;
   }
 

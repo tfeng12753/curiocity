@@ -1,4 +1,4 @@
-import { useCallback, useState, type ComponentType } from 'react';
+import { lazy, Suspense, useCallback, useState, type ComponentType } from 'react';
 import { AnimatePresence } from 'motion/react';
 import { ProgressProvider } from './state/progress';
 import { RoleProvider, useRole } from './state/role';
@@ -8,15 +8,8 @@ import type { CityId } from './data/cities';
 import { WorldScene } from './components/world/WorldScene';
 import { CityScene } from './components/city/CityScene';
 import { LevelEntrance } from './components/level/LevelEntrance';
-import { FractionLesson } from './components/lesson/FractionLesson';
-import { FractionLesson2 } from './components/lesson/FractionLesson2';
-import { FractionLesson3 } from './components/lesson/FractionLesson3';
-import { FractionLesson4 } from './components/lesson/FractionLesson4';
-import { PhysicsLesson1 } from './components/lesson/PhysicsLesson1';
-import { ChemistryLesson1 } from './components/lesson/ChemistryLesson1';
 import { TopNav, type NavPanel } from './components/layout/TopNav';
 import { NavDrawer } from './components/layout/NavDrawer';
-import { TeacherDashboard } from './components/teacher/TeacherDashboard';
 import { ModeGate } from './components/mode/ModeGate';
 import { StudentPicker } from './components/mode/StudentPicker';
 import { FingerCursor } from './tracker/FingerCursor';
@@ -26,6 +19,15 @@ import { HandScrollAssist } from './tracker/HandScrollAssist';
 import { VoiceNav } from './tracker/VoiceNav';
 import { useTrackerState } from './tracker/useTracker';
 import './components/mode/mode.css';
+
+// Loaded when first opened, so the world appears sooner.
+const FractionLesson = lazy(() => import('./components/lesson/FractionLesson').then((m) => ({ default: m.FractionLesson })));
+const FractionLesson2 = lazy(() => import('./components/lesson/FractionLesson2').then((m) => ({ default: m.FractionLesson2 })));
+const FractionLesson3 = lazy(() => import('./components/lesson/FractionLesson3').then((m) => ({ default: m.FractionLesson3 })));
+const FractionLesson4 = lazy(() => import('./components/lesson/FractionLesson4').then((m) => ({ default: m.FractionLesson4 })));
+const PhysicsLesson1 = lazy(() => import('./components/lesson/PhysicsLesson1').then((m) => ({ default: m.PhysicsLesson1 })));
+const ChemistryLesson1 = lazy(() => import('./components/lesson/ChemistryLesson1').then((m) => ({ default: m.ChemistryLesson1 })));
+const TeacherDashboard = lazy(() => import('./components/teacher/TeacherDashboard').then((m) => ({ default: m.TeacherDashboard })));
 
 interface LessonProps {
   onExit: () => void;
@@ -60,6 +62,14 @@ export function App() {
   );
 }
 
+function Loading({ text = 'Loading…' }: { text?: string }) {
+  return (
+    <div className="mode-gate">
+      <p className="mode-gate__warn">{text}</p>
+    </div>
+  );
+}
+
 function AppShell() {
   const { role, setRole } = useRole();
   const { activeStudent } = useClassroom();
@@ -75,9 +85,7 @@ function AppShell() {
   if (!ready) {
     return (
       <div className="app">
-        <div className="mode-gate">
-          <p className="mode-gate__warn">Signing you in…</p>
-        </div>
+        <Loading text="Signing you in…" />
       </div>
     );
   }
@@ -85,7 +93,9 @@ function AppShell() {
   if (user?.role === 'teacher') {
     return (
       <div className="app">
-        <TeacherDashboard onLeave={leave} />
+        <Suspense fallback={<Loading />}>
+          <TeacherDashboard onLeave={leave} />
+        </Suspense>
       </div>
     );
   }
@@ -114,7 +124,9 @@ function AppShell() {
   if (role === 'teacher') {
     return (
       <div className="app">
-        <TeacherDashboard onLeave={leave} />
+        <Suspense fallback={<Loading />}>
+          <TeacherDashboard onLeave={leave} />
+        </Suspense>
       </div>
     );
   }
@@ -186,7 +198,11 @@ function StudentWorld({ onLeave }: { onLeave: () => void }) {
         {view.name === 'lesson' &&
           (() => {
             const Lesson = LESSON_COMPONENTS[view.levelId] ?? FractionLesson;
-            return <Lesson key="lesson" onExit={() => goCity(view.cityId)} onKeepExploring={goWorld} />;
+            return (
+              <Suspense key="lesson" fallback={<Loading />}>
+                <Lesson onExit={() => goCity(view.cityId)} onKeepExploring={goWorld} />
+              </Suspense>
+            );
           })()}
       </AnimatePresence>
 

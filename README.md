@@ -18,9 +18,14 @@ The complete journey is playable:
 LANDING WORLD → MATH CITY MAP → FRACTION WORKSHOP → INTERACTIVE LESSON → COMPLETION
 ```
 
-Math City's **Fraction Workshop** is the fully playable level. Physics City and
-Chemistry City are built out as real destinations on the world map so the shape
-of the product is obvious, with their levels marked *coming soon*.
+Six levels are playable: four in Math City (**Fraction Workshop**, **Thirds & Sixths**,
+**Fraction Challenge**, **Alien Landing Site**), **Motion Ramps** in Physics City and
+**Atoms & Elements** in Chemistry City. The remaining levels are on the map, marked
+*coming soon*.
+
+Students can play on one device with just a name, or sign in with Google and a class
+code. Signed-in progress syncs to their account, where their teacher can see it on the
+**teacher dashboard**.
 
 **Curio** is the student's learning buddy and the face of the product — she says
 hello on the welcome screen, guides every lesson, and is animated the whole time
@@ -53,7 +58,8 @@ First load of hand tracking fetches MediaPipe's hand-landmark model from Google'
 model CDN (a few MB, cached afterwards). The WebAssembly runtime is copied out of
 `node_modules` into `public/mediapipe/wasm` on install, so it is served from your
 own origin, with the jsDelivr copy as a runtime fallback. Inference always runs
-locally on the device — video never leaves the browser, and there is no backend.
+locally on the device — video never leaves the browser. A small optional server adds
+voice, AI and accounts (see below); everything else works without it.
 
 ## The fraction lesson
 
@@ -148,7 +154,10 @@ With `npm run dev` running:
 ```bash
 node scripts/playthrough.mjs   # full mouse playthrough, screenshots to /tmp/shots/play
 node scripts/camera-check.mjs  # verifies hand tracking initialises end to end
+npm run test:server            # account server tests (no dev server needed)
 ```
+
+The first two need a browser: run `npx playwright install chromium` once, or set `CHROME_PATH`.
 
 ## Voice and AI (both optional)
 
@@ -310,10 +319,11 @@ than a requirement today — it keeps unknown paths landing on the app instead o
   layout adapts down to tablets and narrow screens, keeping the learning object
   and the controls visible.
 - One hand, one fingertip. No multi-hand or gesture vocabulary.
-- Progress and badges live in `localStorage` — per browser, not synced.
-- No accounts, no build-time backend, by design for this prototype — the one
-  exception is the optional voice proxy in `server/`, which exists solely to
-  keep the ElevenLabs API key out of the browser (see "Voice" above).
+- Without signing in, progress lives in `localStorage` — per browser, not synced.
+- Accounts are one JSON file on the server. **Render's free plan wipes it on every
+  restart**, so before real classes use it, add a persistent disk and set `DATA_DIR` to
+  its mount path.
+- The server allows each address 600 voice and AI requests per 10 minutes (`RATE_LIMIT`).
 
 The previous single-file prototype is preserved at
 `legacy/curio-city-prototype.html`.

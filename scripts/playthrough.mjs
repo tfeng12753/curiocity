@@ -6,10 +6,13 @@ import { chromium } from 'playwright';
 const outDir = process.argv[2] ?? '/tmp/shots/play';
 await mkdir(outDir, { recursive: true });
 
-const browser = await chromium.launch({ executablePath: '/usr/local/bin/google-chrome' });
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+page.setDefaultTimeout(8000);
 const problems = [];
-page.on('console', (msg) => msg.type() === 'error' && problems.push(msg.text()));
+// Voice, AI and accounts are optional: the lesson must work with that server off.
+const isOfflineApi = (msg) => new URL(msg.location().url || 'about:blank').pathname.startsWith('/api/');
+page.on('console', (msg) => msg.type() === 'error' && !isOfflineApi(msg) && problems.push(msg.text()));
 page.on('pageerror', (error) => problems.push(String(error)));
 
 const shot = (name) => page.screenshot({ path: `${outDir}/${name}.png` });
@@ -61,6 +64,12 @@ async function expect(label, condition) {
 
 await page.goto(process.env.BASE ?? 'http://localhost:5173/', { waitUntil: 'networkidle' });
 await page.waitForTimeout(1200);
+await click("I'm a student");
+await page.getByRole('button', { name: 'Play on this device only' }).click();
+await page.getByLabel('New student').fill('Test');
+await page.getByRole('button', { name: 'Start' }).click();
+await page.waitForTimeout(1200);
+await click('Continue with pointer');
 await shot('01-world');
 
 await click('Math City');
@@ -77,10 +86,6 @@ await click("Let's go");
 await click("It's one whole");
 await shot('04-whole');
 await click('Next');
-
-await page.waitForTimeout(900);
-await click('Continue with pointer');
-await shot('05-gate-dismissed');
 
 // Scene: split the pizza in two
 await sliceV(0.5);
@@ -165,7 +170,8 @@ await expect(
 await click('Return to Math City');
 await page.waitForTimeout(1400);
 await shot('18-city-completed');
-await expect('level marked complete', await page.getByText('⭐ Completed').first().isVisible());
+await expect('level marked complete', await page.getByText('Completed', { exact: true }).first().isVisible());
 
 console.log(problems.length ? `PROBLEMS:\n${problems.join('\n')}` : 'Playthrough clean.');
 await browser.close();
+if (problems.length) process.exitCode = 1;
